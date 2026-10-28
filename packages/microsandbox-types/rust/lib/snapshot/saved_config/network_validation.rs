@@ -38,8 +38,9 @@ impl SavedNetworkConfig {
         if let Some(policy) = self.policy.as_ref().and_then(SavedValue::value) {
             count(policy.rules.len(), "active.network.policy.rules")?;
             for rule in &policy.rules {
-                if let Destination::Domain(name) | Destination::DomainSuffix(name) =
-                    &rule.destination
+                if let Destination::Domain(name)
+                | Destination::DomainSuffix(name)
+                | Destination::Subdomain(name) = &rule.destination
                 {
                     pattern(name, "active.network.policy.rules.destination")?;
                 }

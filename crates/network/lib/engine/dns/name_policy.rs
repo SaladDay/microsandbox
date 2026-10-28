@@ -176,6 +176,10 @@ impl<'a> NamePolicy<'a> {
                             .strip_suffix(suffix.as_str())
                             .is_some_and(|prefix| prefix.len() > 1 && prefix.ends_with('.'))
                 }),
+                Destination::Subdomain(suffix) => self.hostname_matches(addr, |name| {
+                    name.strip_suffix(suffix.as_str())
+                        .is_some_and(|prefix| prefix.len() > 1 && prefix.ends_with('.'))
+                }),
             };
             if matches {
                 return rule.action.is_allow();
@@ -196,7 +200,9 @@ impl<'a> NamePolicy<'a> {
                 policy.rules.iter().any(|rule| {
                     matches!(
                         rule.destination,
-                        Destination::Domain(_) | Destination::DomainSuffix(_)
+                        Destination::Domain(_)
+                            | Destination::DomainSuffix(_)
+                            | Destination::Subdomain(_)
                     )
                 })
             }) {
