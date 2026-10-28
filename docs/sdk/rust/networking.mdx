@@ -923,6 +923,8 @@ For dedicated snapshot restore, `RestoreBuilder::max_tcp_connections` and `Resto
 
 `RestoreBuilder::network(|n| n.dns_rebind_protection(enabled))` sets DNS rebind protection on a local restore. Full restores use the destination default (enabled) when you omit this setting.
 
+`RestoreBuilder::strict` sets strict hostname enforcement for the restored sandbox. Full restores use the destination default (enabled) when you omit this setting, so pass `false` again when restoring a sandbox that was created with strict mode off.
+
 <p className="msb-label">Parameters</p>
 
 <div className="msb-params">

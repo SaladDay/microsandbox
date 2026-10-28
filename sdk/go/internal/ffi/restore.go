@@ -32,6 +32,7 @@ type RestoreOptions struct {
 	MaxTCPConnections           *uint                 `json:"max_tcp_connections,omitempty"`
 	MaxUDPConnections           *uint                 `json:"max_udp_connections,omitempty"`
 	DNSRebindProtection         *bool                 `json:"dns_rebind_protection,omitempty"`
+	Strict                      *bool                 `json:"strict,omitempty"`
 	DisableNetwork              bool                  `json:"disable_network,omitempty"`
 	GuestClock                  string                `json:"guest_clock,omitempty"`
 	SecurityProfile             string                `json:"security_profile,omitempty"`
@@ -105,6 +106,9 @@ func (library *Library) CheckRestoreBootOptions(ctx context.Context, options Res
 	}
 	if options.DNSRebindProtection != nil {
 		requested = append(requested, "dns_rebind_protection")
+	}
+	if options.Strict != nil {
+		requested = append(requested, "strict")
 	}
 	if options.Workdir != nil {
 		requested = append(requested, "workdir")

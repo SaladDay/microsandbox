@@ -57,6 +57,8 @@ type RestoreConfig struct {
 	DisableNetwork    bool
 	// DNSRebindProtection overrides the destination resolver's rebind protection. Nil leaves it unset.
 	DNSRebindProtection *bool
+	// Strict overrides strict hostname policy enforcement on the destination. Nil leaves it unset.
+	Strict *bool
 	// Explicit guest security requires disk scope or SnapshotDiskOnly.
 	SecurityProfile SecurityProfile
 	// Nil omits a lifetime override; explicit zero requests immediate expiry.
@@ -99,6 +101,9 @@ type RestoreNetworkOptions struct {
 	// DNSRebindProtection enables or disables rebind protection on the destination resolver.
 	// Disable it to let hostnames resolve to private addresses, with the policy deciding.
 	DNSRebindProtection *bool
+	// Strict enables or disables strict hostname policy enforcement on the destination.
+	// Disable it to let hostname allows admit HTTPS without TLS interception.
+	Strict *bool
 }
 
 // RestoreSandbox restores an installed snapshot or archive into a detached sandbox.
@@ -260,7 +265,16 @@ func WithRestoreNetwork(network RestoreNetworkOptions) RestoreOption {
 		if network.DNSRebindProtection != nil {
 			o.DNSRebindProtection = network.DNSRebindProtection
 		}
+		if network.Strict != nil {
+			o.Strict = network.Strict
+		}
 	}
+}
+
+// WithRestoreStrict enables or disables strict hostname policy enforcement on the destination.
+// Disable it to let hostname allows admit HTTPS without TLS interception.
+func WithRestoreStrict(enabled bool) RestoreOption {
+	return func(o *RestoreConfig) { o.Strict = &enabled }
 }
 
 // WithRestoreMaxInboundTCPConnections caps active inbound TCP connections; zero is unlimited.
@@ -372,6 +386,7 @@ func buildFFIRestoreOptions[T SnapshotSeed](snapshot T, config RestoreConfig) ff
 		MaxUDPConnections:   config.MaxUDPConnections,
 		DisableNetwork:      config.DisableNetwork,
 		DNSRebindProtection: config.DNSRebindProtection,
+		Strict:              config.Strict,
 		SecurityProfile:     string(config.SecurityProfile),
 		GuestClock:          string(config.GuestClock),
 		MaxDurationSecs:     seconds(config.MaxDuration), IdleTimeoutSecs: seconds(config.IdleTimeout),

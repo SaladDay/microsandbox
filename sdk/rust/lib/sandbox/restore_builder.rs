@@ -349,6 +349,14 @@ impl RestoreBuilder {
         self
     }
 
+    /// Enable or disable strict hostname policy enforcement on the destination.
+    /// Under strict mode a domain allow admits HTTPS only with TLS interception. Full restores
+    /// use the destination default (enabled) when this is omitted.
+    #[cfg(feature = "net")]
+    pub fn strict(self, enabled: bool) -> Self {
+        self.network(|network| network.strict(enabled))
+    }
+
     /// Deprecated alias for [`Self::max_tcp_connections`].
     #[cfg(feature = "net")]
     #[deprecated(note = "use max_tcp_connections instead")]
@@ -518,6 +526,15 @@ impl RestoreNetworkBuilder {
         let dns = DnsConfigPatch::new().rebind_protection(enabled);
         Self {
             patch: self.patch.dns(dns),
+            ..self
+        }
+    }
+
+    /// Enable or disable strict hostname policy enforcement on the destination. Under strict
+    /// mode a domain allow admits HTTPS only with TLS interception.
+    pub fn strict(self, enabled: bool) -> Self {
+        Self {
+            patch: self.patch.strict(enabled),
             ..self
         }
     }
@@ -999,6 +1016,14 @@ mod tests {
                 .dns
                 .rebind_protection
         );
+        let relaxed = Sandbox::restore("saved").strict(false);
+        assert!(
+            config(&Sandbox::restore("saved"))
+                .local_network_config()
+                .unwrap()
+                .strict
+        );
+        assert!(!config(&relaxed).local_network_config().unwrap().strict);
         let disabled = Sandbox::restore("saved").name("child").disable_network();
         assert!(!config(&disabled).spec.network.enabled);
     }

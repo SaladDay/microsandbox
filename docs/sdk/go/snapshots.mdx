@@ -1435,6 +1435,7 @@ type RestoreNetworkOptions struct {
     MaxTCPConnections   *uint
     MaxUDPConnections   *uint
     DNSRebindProtection *bool
+    Strict              *bool
 }
 ```
 
@@ -1455,6 +1456,14 @@ child, err := m.RestoreSandbox(ctx, "api:baseline", "api-restored",
 ```
 
 </Accordion>
+
+#### <span className="msb-hn">WithRestoreStrict()</span>
+
+```go
+func WithRestoreStrict(enabled bool) RestoreOption
+```
+
+Enable or disable strict hostname policy enforcement on the restored sandbox. Full restores use the destination default (enabled) when you omit this setting. `RestoreConfig.Strict` and `RestoreNetworkOptions.Strict` set the same value. An explicit value requires a native Go library that supports it.
 
 
 <span id="disk-maintenance-and-incremental-export" />
